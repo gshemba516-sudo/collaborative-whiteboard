@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Live Chat</title>
+
+
+    <!-- =====================================================
+         BOOTSTRAP
+    ====================================================== -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+
+    <!-- =====================================================
+         SOCKET.IO
+    ====================================================== -->
+<script src="{{ url_for('static', filename='socket.io.min.js') }}"></script>
+    <style>
+
+        body {
+
+            background: #eef3f7;
+
+            font-family: Arial, sans-serif;
+
+        }
+
+
+        .chat-container {
+
+            width: 750px;
+
+            max-width: 95%;
+
+            margin: 40px auto;
+
+        }
+
+
+        .chat-card {
+
+            background: white;
+
+            border-radius: 15px;
+
+            box-shadow:
+                0 4px 15px rgba(0,0,0,0.15);
+
+            overflow: hidden;
+
+        }
+
+
+        /* =================================================
+           HEADER
+        ================================================= */
+
+        .chat-header {
+
+            background: #2c3e50;
+
+            color: white;
+
+            padding: 18px;
+
+            text-align: center;
+
+        }
+
+
+        .chat-header h2 {
+
+            margin: 0;
+
+        }
+
+
+        .logged-user {
+
+            margin-top: 6px;
+
+            font-size: 14px;
+
+        }
+
+
+        .meeting-info {
+
+            margin-top: 5px;
+
+            font-size: 13px;
+
+            color: #d5dce2;
+
+        }
+
+
+        .online-status {
+
+            margin-top: 8px;
+
+            font-size: 13px;
+
+            color: #2ecc71;
+
+        }
+
+
+        /* =================================================
+           CHAT BOX
+        ================================================= */
+
+        .chat-box {
+
+            height: 450px;
+
+            padding: 20px;
+
+            overflow-y: auto;
+
+            background: #f8f9fa;
+
+        }
+
+
+        .message {
+
+            margin-bottom: 15px;
+
+            padding: 10px 14px;
+
+            background: white;
+
+            border-radius: 10px;
+
+            border-left: 4px solid #3498db;
+
+            box-shadow:
+                0 2px 5px rgba(0,0,0,0.08);
+
+        }
+
+
+        .message.my-message {
+
+            border-left-color: #27ae60;
+
+            background: #ecfff3;
+
+        }
+
+
+        .username {
+
+            font-weight: bold;
+
+            color: #2c3e50;
+
+        }
+
+
+        .message-text {
+
+            margin-left: 5px;
+
+            color: #333;
+
+            word-break: break-word;
+
+        }
+
+
+        .message-time {
+
+            display: block;
+
+            margin-top: 5px;
+
+            font-size: 11px;
+
+            color: #888;
+
+        }
+
+
+        .system-message {
+
+            text-align: center;
+
+            color: #888;
+
+            font-size: 13px;
+
+            margin: 10px;
+
+            font-style: italic;
+
+        }
+
+
+        .no-message {
+
+            text-align: center;
+
+            color: #888;
+
+            margin-top: 180px;
+
+        }
+
+
+        /* =================================================
+           INPUT AREA
+        ================================================= */
+
+        .input-area {
+
+            display: flex;
+
+            gap: 10px;
+
+            padding: 15px;
+
+            background: white;
+
+            border-top: 1px solid #ddd;
+
+        }
+
+
+        .message-input {
+
+            flex: 1;
+
+            padding: 12px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 8px;
+
+            outline: none;
+
+        }
+
+
+        .message-input:focus {
+
+            border-color: #3498db;
+
+        }
+
+
+        .send-btn {
+
+            padding: 12px 25px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #3498db;
+
+            color: white;
+
+            cursor: pointer;
+
+        }
+
+
+        .send-btn:hover {
+
+            background: #2980b9;
+
+        }
+
+
+        .send-btn:disabled {
+
+            background: #aaa;
+
+            cursor: not-allowed;
+
+        }
+
+
+        /* =================================================
+           CONNECTION STATUS
+        ================================================= */
+
+        .connection-box {
+
+            padding: 10px 15px;
+
+            text-align: center;
+
+            font-size: 13px;
+
+            background: #fff3cd;
+
+            color: #856404;
+
+        }
+
+
+        .connection-box.connected {
+
+            background: #d1e7dd;
+
+            color: #0f5132;
+
+        }
+
+
+        /* =================================================
+           VOICE
+        ================================================= */
+
+        .voice-area {
+
+            padding: 15px;
+
+            background: white;
+
+            border-top: 1px solid #ddd;
+
+        }
+
+
+        .voice-title {
+
+            font-size: 18px;
+
+            font-weight: bold;
+
+            color: #2c3e50;
+
+            margin-bottom: 12px;
+
+        }
+
+
+        .voice-buttons {
+
+            display: flex;
+
+            gap: 10px;
+
+        }
+
+
+        .voice-btn {
+
+            flex: 1;
+
+            padding: 12px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            color: white;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+        }
+
+
+        .start-voice-btn {
+
+            background: #27ae60;
+
+        }
+
+
+        .start-voice-btn:hover {
+
+            background: #219150;
+
+        }
+
+
+        .stop-voice-btn {
+
+            background: #e74c3c;
+
+        }
+
+
+        .stop-voice-btn:hover {
+
+            background: #c0392b;
+
+        }
+
+
+        .save-voice-btn {
+
+            width: 100%;
+
+            margin-top: 10px;
+
+            padding: 12px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #f39c12;
+
+            color: white;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+        }
+
+
+        .save-voice-btn:hover {
+
+            background: #d68910;
+
+        }
+
+
+        .save-voice-btn:disabled,
+
+        .stop-voice-btn:disabled {
+
+            background: #aaa;
+
+            cursor: not-allowed;
+
+        }
+
+
+        .voice-status {
+
+            margin-top: 12px;
+
+            padding: 10px;
+
+            background: #f8f9fa;
+
+            border-radius: 8px;
+
+            color: #555;
+
+            font-size: 14px;
+
+        }
+
+
+        .voice-text-box {
+
+            width: 100%;
+
+            min-height: 100px;
+
+            margin-top: 12px;
+
+            padding: 12px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 8px;
+
+            resize: vertical;
+
+            outline: none;
+
+        }
+
+
+        .voice-text-box:focus {
+
+            border-color: #f39c12;
+
+        }
+
+
+        .voice-notes-list {
+
+            margin-top: 15px;
+
+        }
+
+
+        .voice-note {
+
+            margin-bottom: 10px;
+
+            padding: 12px;
+
+            background: #f8f9fa;
+
+            border-radius: 8px;
+
+            border-left: 4px solid #f39c12;
+
+        }
+
+
+        .voice-note-user {
+
+            font-weight: bold;
+
+            color: #2c3e50;
+
+        }
+
+
+        .voice-note-text {
+
+            margin-top: 5px;
+
+            color: #333;
+
+            white-space: pre-wrap;
+
+        }
+
+
+        .voice-note-time {
+
+            margin-top: 5px;
+
+            font-size: 12px;
+
+            color: #888;
+
+        }
+
+
+        .success-message {
+
+            color: #198754;
+
+            font-weight: bold;
+
+            margin-bottom: 12px;
+
+        }
+
+
+        .error-message {
+
+            color: #dc3545;
+
+            font-weight: bold;
+
+            margin-bottom: 12px;
+
+        }
+
+
+        /* =================================================
+           SUMMARY
+        ================================================= */
+
+        .summary-area {
+
+            padding: 15px;
+
+            background: white;
+
+            border-top: 1px solid #ddd;
+
+        }
+
+
+        .summary-btn {
+
+            width: 100%;
+
+            padding: 12px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #8e44ad;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+        }
+
+
+        .summary-btn:hover {
+
+            background: #71368a;
+
+        }
+
+
+        .summary-btn:disabled {
+
+            background: #aaa;
+
+            cursor: not-allowed;
+
+        }
+
+
+        .summary-result {
+
+            display: none;
+
+            margin-top: 15px;
+
+            padding: 18px;
+
+            background: #f8f9fa;
+
+            border-radius: 10px;
+
+            border-left: 5px solid #8e44ad;
+
+        }
+
+
+        .summary-text,
+
+        .action-items {
+
+            white-space: pre-wrap;
+
+            line-height: 1.6;
+
+            color: #333;
+
+        }
+
+
+        .action-section {
+
+            margin-top: 20px;
+
+        }
+
+
+        .back-btn {
+
+            margin-top: 15px;
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="chat-container">
+
+    <div class="chat-card">
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="chat-header">
+
+            <h2>💬 Live Chat</h2>
+
+            <div class="logged-user">
+
+                Logged in User :
+
+                <strong id="currentUser">
+                    {{ username }}
+                </strong>
+
+            </div>
+
+
+            <div class="meeting-info">
+
+                Meeting Code :
+
+                <strong>
+                    {{ meeting_code }}
+                </strong>
+
+            </div>
+
+
+            <div
+                id="onlineStatus"
+                class="online-status">
+
+                🟡 Connecting...
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             CONNECTION STATUS
+        ================================================== -->
+
+        <div
+            id="connectionBox"
+            class="connection-box">
+
+            Connecting to live chat...
+
+        </div>
+
+
+        <!-- =================================================
+             CHAT MESSAGES
+        ================================================== -->
+
+        <div
+            id="chatBox"
+            class="chat-box">
+
+            {% if messages %}
+
+                {% for msg in messages %}
+
+                    <div
+                        class="message
+                        {% if msg.UserName == username %}
+                            my-message
+                        {% endif %}"
+                    >
+
+                        <span class="username">
+
+                            👤 {{ msg.UserName }}
+
+                        </span>
+
+
+                        <span class="message-text">
+
+                            : {{ msg.Message }}
+
+                        </span>
+
+
+                        <span class="message-time">
+
+                            {{ msg.SentAt }}
+
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div
+                    id="noMessage"
+                    class="no-message">
+
+                    💬 No messages yet.
+                    Start the conversation!
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             SEND MESSAGE
+        ================================================== -->
+
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="messageInput"
+                class="message-input"
+                placeholder="Type your message..."
+                autocomplete="off"
+                maxlength="1000"
+            >
+
+
+            <button
+                type="button"
+                id="sendButton"
+                class="send-btn"
+                onclick="sendMessage()">
+
+                📤 Send
+
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             VOICE NOTES
+        ================================================== -->
+
+        <div class="voice-area">
+
+            <div class="voice-title">
+
+                🎙️ Voice-to-Text Notes
+
+            </div>
+
+
+            <div class="voice-buttons">
+
+                <button
+                    type="button"
+                    id="startVoiceButton"
+                    class="voice-btn start-voice-btn"
+                    onclick="startVoiceNote()">
+
+                    🎙️ Start Voice Note
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="stopVoiceButton"
+                    class="voice-btn stop-voice-btn"
+                    onclick="stopVoiceNote()"
+                    disabled>
+
+                    ⏹️ Stop
+
+                </button>
+
+            </div>
+
+
+            <div
+                id="voiceStatus"
+                class="voice-status">
+
+                🎤 Click "Start Voice Note"
+                and start speaking.
+
+            </div>
+
+
+            <textarea
+                id="voiceText"
+                class="voice-text-box"
+                placeholder="Your voice will appear here as text..."
+            ></textarea>
+
+
+            <button
+                type="button"
+                id="saveVoiceButton"
+                class="save-voice-btn"
+                onclick="saveVoiceNote()">
+
+                💾 Save Voice Note
+
+            </button>
+
+
+            <div id="voiceMessage"></div>
+
+
+            <div class="voice-notes-list">
+
+                <h5>
+                    📝 Saved Voice Notes
+                </h5>
+
+                <div id="savedVoiceNotes">
+
+                    <div class="voice-status">
+
+                        Loading saved notes...
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SUMMARY
+        ================================================== -->
+
+        <div class="summary-area">
+
+            <button
+                type="button"
+                class="summary-btn"
+                id="summaryButton"
+                onclick="generateSummary()">
+
+                📝 Generate Meeting Summary
+
+            </button>
+
+
+            <div
+                id="summaryResult"
+                class="summary-result">
+
+                <div id="statusMessage"></div>
+
+
+                <h4>
+                    📋 Meeting Summary
+                </h4>
+
+
+                <div
+                    id="summaryText"
+                    class="summary-text">
+                </div>
+
+
+                <div class="action-section">
+
+                    <h4>
+                        ✅ Action Items
+                    </h4>
+
+
+                    <div
+                        id="actionItems"
+                        class="action-items">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         BACK
+    ====================================================== -->
+
+    <div class="text-center">
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="btn btn-secondary back-btn">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   CURRENT USER / MEETING
+========================================================= */
+
+const currentUser =
+    "{{ username|e }}";
+
+const meetingCode =
+    "{{ meeting_code|e }}";
+
+
+/* =========================================================
+   SOCKET.IO CONNECTION
+========================================================= */
+
+const socket = io();
+
+
+const connectionBox =
+    document.getElementById(
+        "connectionBox"
+    );
+
+
+const onlineStatus =
+    document.getElementById(
+        "onlineStatus"
+    );
+
+
+/* =========================================================
+   SOCKET CONNECTED
+========================================================= */
+
+socket.on("connect", function() {
+
+    console.log(
+        "Socket connected:",
+        socket.id
+    );
+
+
+    connectionBox.innerText =
+        "🟢 Connected to Live Chat";
+
+    connectionBox.classList.add(
+        "connected"
+    );
+
+
+    onlineStatus.innerText =
+        "🟢 Live Chat Connected";
+
+
+    /* Join meeting chat room */
+
+    socket.emit(
+        "join_chat",
+        {
+            meeting_code: meetingCode
+        }
+    );
+
+});
+
+
+/* =========================================================
+   SOCKET DISCONNECTED
+========================================================= */
+
+socket.on("disconnect", function() {
+
+    connectionBox.innerText =
+        "🔴 Connection lost. Reconnecting...";
+
+    connectionBox.classList.remove(
+        "connected"
+    );
+
+
+    onlineStatus.innerText =
+        "🔴 Disconnected";
+
+});
+
+
+/* =========================================================
+   USER JOINED
+========================================================= */
+
+socket.on(
+    "chat_user_joined",
+    function(data) {
+
+        console.log(
+            data.message
+        );
+
+    }
+);
+
+
+/* =========================================================
+   RECEIVE MESSAGE
+========================================================= */
+
+socket.on(
+    "receive_chat_message",
+    function(data) {
+
+        addMessage(
+            data.username,
+            data.message,
+            data.sent_at
+        );
+
+    }
+);
+
+
+/* =========================================================
+   CHAT ERROR
+========================================================= */
+
+socket.on(
+    "chat_error",
+    function(data) {
+
+        alert(
+            "Chat Error: " +
+            data.message
+        );
+
+    }
+);
+
+
+/* =========================================================
+   SEND MESSAGE
+========================================================= */
+
+function sendMessage() {
+
+    const input =
+        document.getElementById(
+            "messageInput"
+        );
+
+
+    const button =
+        document.getElementById(
+            "sendButton"
+        );
+
+
+    const message =
+        input.value.trim();
+
+
+    if (!message) {
+
+        return;
+
+    }
+
+
+    if (!socket.connected) {
+
+        alert(
+            "Chat connection is not available."
+        );
+
+        return;
+
+    }
+
+
+    button.disabled = true;
+
+
+    socket.emit(
+        "send_chat_message",
+        {
+            meeting_code: meetingCode,
+            message: message
+        }
+    );
+
+
+    input.value = "";
+
+    input.focus();
+
+
+    setTimeout(
+        function() {
+
+            button.disabled = false;
+
+        },
+        200
+    );
+
+}
+
+
+/* =========================================================
+   ENTER KEY
+========================================================= */
+
+document.getElementById(
+    "messageInput"
+).addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            sendMessage();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   ADD MESSAGE TO CHAT
+========================================================= */
+
+function addMessage(
+    username,
+    message,
+    sentAt
+) {
+
+    const chatBox =
+        document.getElementById(
+            "chatBox"
+        );
+
+
+    const noMessage =
+        document.getElementById(
+            "noMessage"
+        );
+
+
+    if (noMessage) {
+
+        noMessage.remove();
+
+    }
+
+
+    const messageDiv =
+        document.createElement(
+            "div"
+        );
+
+
+    messageDiv.className =
+        "message";
+
+
+    if (
+        username === currentUser
+    ) {
+
+        messageDiv.classList.add(
+            "my-message"
+        );
+
+    }
+
+
+    const userSpan =
+        document.createElement(
+            "span"
+        );
+
+
+    userSpan.className =
+        "username";
+
+
+    userSpan.innerText =
+        "👤 " + username;
+
+
+    const textSpan =
+        document.createElement(
+            "span"
+        );
+
+
+    textSpan.className =
+        "message-text";
+
+
+    textSpan.innerText =
+        ": " + message;
+
+
+    const timeSpan =
+        document.createElement(
+            "span"
+        );
+
+
+    timeSpan.className =
+        "message-time";
+
+
+    timeSpan.innerText =
+        sentAt || new Date().toLocaleTimeString();
+
+
+    messageDiv.appendChild(
+        userSpan
+    );
+
+
+    messageDiv.appendChild(
+        textSpan
+    );
+
+
+    messageDiv.appendChild(
+        timeSpan
+    );
+
+
+    chatBox.appendChild(
+        messageDiv
+    );
+
+
+    chatBox.scrollTop =
+        chatBox.scrollHeight;
+
+}
+
+
+/* =========================================================
+   SCROLL CHAT TO BOTTOM
+========================================================= */
+
+function scrollChatBottom() {
+
+    const chatBox =
+        document.getElementById(
+            "chatBox"
+        );
+
+
+    chatBox.scrollTop =
+        chatBox.scrollHeight;
+
+}
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        scrollChatBottom();
+
+        loadVoiceNotes();
+
+    }
+);
+
+
+/* =========================================================
+   VOICE RECOGNITION
+========================================================= */
+
+let recognition = null;
+
+let isRecording = false;
+
+let finalTranscript = "";
+
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+
+if (SpeechRecognition) {
+
+    recognition =
+        new SpeechRecognition();
+
+
+    recognition.continuous =
+        true;
+
+
+    recognition.interimResults =
+        true;
+
+
+    recognition.lang =
+        "en-IN";
+
+
+    recognition.onstart =
+        function() {
+
+            isRecording = true;
+
+
+            document.getElementById(
+                "voiceStatus"
+            ).innerText =
+                "🎙️ Listening... Start speaking.";
+
+
+            document.getElementById(
+                "startVoiceButton"
+            ).disabled = true;
+
+
+            document.getElementById(
+                "stopVoiceButton"
+            ).disabled = false;
+
+        };
+
+
+    recognition.onresult =
+        function(event) {
+
+            let interimTranscript =
+                "";
+
+
+            for (
+                let i = event.resultIndex;
+                i < event.results.length;
+                i++
+            ) {
+
+                const transcript =
+                    event.results[i][0]
+                    .transcript;
+
+
+                if (
+                    event.results[i].isFinal
+                ) {
+
+                    finalTranscript +=
+                        transcript + " ";
+
+                }
+
+                else {
+
+                    interimTranscript +=
+                        transcript;
+
+                }
+
+            }
+
+
+            document.getElementById(
+                "voiceText"
+            ).value =
+                finalTranscript +
+                interimTranscript;
+
+        };
+
+
+    recognition.onerror =
+        function(event) {
+
+            console.log(
+                "Speech recognition error:",
+                event.error
+            );
+
+
+            document.getElementById(
+                "voiceStatus"
+            ).innerText =
+                "❌ Voice recognition error: " +
+                event.error;
+
+
+            isRecording = false;
+
+
+            document.getElementById(
+                "startVoiceButton"
+            ).disabled = false;
+
+
+            document.getElementById(
+                "stopVoiceButton"
+            ).disabled = true;
+
+        };
+
+
+    recognition.onend =
+        function() {
+
+            if (isRecording) {
+
+                try {
+
+                    recognition.start();
+
+                }
+
+                catch (error) {
+
+                    console.log(error);
+
+                }
+
+            }
+
+        };
+
+}
+
+
+/* =========================================================
+   START VOICE
+========================================================= */
+
+function startVoiceNote() {
+
+    if (!recognition) {
+
+        document.getElementById(
+            "voiceStatus"
+        ).innerText =
+            "❌ Voice recognition is not supported. Try Chrome.";
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "voiceMessage"
+    ).innerHTML = "";
+
+
+    finalTranscript = "";
+
+
+    document.getElementById(
+        "voiceText"
+    ).value = "";
+
+
+    try {
+
+        recognition.start();
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+
+    }
+
+}
+
+
+/* =========================================================
+   STOP VOICE
+========================================================= */
+
+function stopVoiceNote() {
+
+    if (!recognition) {
+
+        return;
+
+    }
+
+
+    isRecording = false;
+
+
+    recognition.stop();
+
+
+    document.getElementById(
+        "voiceStatus"
+    ).innerText =
+        "⏹️ Voice recording stopped. Check the text below.";
+
+
+    document.getElementById(
+        "startVoiceButton"
+    ).disabled = false;
+
+
+    document.getElementById(
+        "stopVoiceButton"
+    ).disabled = true;
+
+}
+
+
+/* =========================================================
+   SAVE VOICE NOTE
+========================================================= */
+
+function saveVoiceNote() {
+
+    const voiceText =
+        document.getElementById(
+            "voiceText"
+        ).value.trim();
+
+
+    const voiceMessage =
+        document.getElementById(
+            "voiceMessage"
+        );
+
+
+    if (!voiceText) {
+
+        voiceMessage.className =
+            "error-message";
+
+
+        voiceMessage.innerText =
+            "❌ Please record a voice note first.";
+
+
+        return;
+
+    }
+
+
+    const formData =
+        new FormData();
+
+
+    formData.append(
+        "voice_text",
+        voiceText
+    );
+
+
+    voiceMessage.className =
+        "success-message";
+
+
+    voiceMessage.innerText =
+        "⏳ Saving voice note...";
+
+
+    fetch(
+        "{{ url_for('save_voice_note') }}",
+        {
+            method: "POST",
+            body: formData
+        }
+    )
+
+    .then(
+        response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Server error: " +
+                    response.status
+                );
+
+            }
+
+            return response.json();
+
+        }
+    )
+
+    .then(
+        data => {
+
+            if (data.success) {
+
+                voiceMessage.className =
+                    "success-message";
+
+
+                voiceMessage.innerText =
+                    "✅ Voice note saved successfully!";
+
+
+                loadVoiceNotes();
+
+            }
+
+            else {
+
+                voiceMessage.className =
+                    "error-message";
+
+
+                voiceMessage.innerText =
+                    "❌ " +
+                    data.message;
+
+            }
+
+        }
+    )
+
+    .catch(
+        error => {
+
+            console.error(error);
+
+
+            voiceMessage.className =
+                "error-message";
+
+
+            voiceMessage.innerText =
+                "❌ Unable to save voice note.";
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   LOAD VOICE NOTES
+========================================================= */
+
+function loadVoiceNotes() {
+
+    fetch(
+        "{{ url_for('voice_notes') }}"
+    )
+
+    .then(
+        response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Server error: " +
+                    response.status
+                );
+
+            }
+
+            return response.json();
+
+        }
+    )
+
+    .then(
+        data => {
+
+            const container =
+                document.getElementById(
+                    "savedVoiceNotes"
+                );
+
+
+            if (!data.success) {
+
+                container.innerHTML =
+                    '<div class="voice-status">' +
+                    'Unable to load notes.' +
+                    '</div>';
+
+                return;
+
+            }
+
+
+            if (!data.notes.length) {
+
+                container.innerHTML =
+                    '<div class="voice-status">' +
+                    'No voice notes saved yet.' +
+                    '</div>';
+
+                return;
+
+            }
+
+
+            let html = "";
+
+
+            data.notes.forEach(
+                note => {
+
+                    html += `
+
+                        <div class="voice-note">
+
+                            <div class="voice-note-user">
+
+                                👤
+                                ${escapeHtml(note.username)}
+
+                            </div>
+
+                            <div class="voice-note-text">
+
+                                ${escapeHtml(note.voice_text)}
+
+                            </div>
+
+                            <div class="voice-note-time">
+
+                                🕘
+                                ${escapeHtml(note.created_at)}
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }
+            );
+
+
+            container.innerHTML =
+                html;
+
+        }
+    )
+
+    .catch(
+        error => {
+
+            console.error(error);
+
+
+            document.getElementById(
+                "savedVoiceNotes"
+            ).innerHTML =
+                '<div class="voice-status">' +
+                '❌ Unable to load voice notes.' +
+                '</div>';
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   ESCAPE HTML
+========================================================= */
+
+function escapeHtml(text) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.textContent =
+        text;
+
+
+    return div.innerHTML;
+
+}
+
+
+/* =========================================================
+   GENERATE SUMMARY
+========================================================= */
+
+function generateSummary() {
+
+    const button =
+        document.getElementById(
+            "summaryButton"
+        );
+
+
+    const result =
+        document.getElementById(
+            "summaryResult"
+        );
+
+
+    const summaryText =
+        document.getElementById(
+            "summaryText"
+        );
+
+
+    const actionItems =
+        document.getElementById(
+            "actionItems"
+        );
+
+
+    const statusMessage =
+        document.getElementById(
+            "statusMessage"
+        );
+
+
+    button.disabled = true;
+
+
+    button.innerText =
+        "⏳ Generating Summary...";
+
+
+    result.style.display =
+        "block";
+
+
+    statusMessage.className =
+        "success-message";
+
+
+    statusMessage.innerText =
+        "Please wait... Generating meeting summary.";
+
+
+    summaryText.innerText = "";
+
+    actionItems.innerText = "";
+
+
+    fetch(
+        "{{ url_for('generate_summary') }}",
+        {
+            method: "POST"
+        }
+    )
+
+    .then(
+        response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Server error: " +
+                    response.status
+                );
+
+            }
+
+            return response.json();
+
+        }
+    )
+
+    .then(
+        data => {
+
+            if (data.success) {
+
+                statusMessage.className =
+                    "success-message";
+
+
+                statusMessage.innerText =
+                    "✅ Meeting summary generated successfully!";
+
+
+                summaryText.innerText =
+                    data.summary;
+
+
+                actionItems.innerText =
+                    data.action_items;
+
+            }
+
+            else {
+
+                statusMessage.className =
+                    "error-message";
+
+
+                statusMessage.innerText =
+                    "❌ " +
+                    data.message;
+
+            }
+
+        }
+    )
+
+    .catch(
+        error => {
+
+            console.error(error);
+
+
+            statusMessage.className =
+                "error-message";
+
+
+            statusMessage.innerText =
+                "❌ Unable to generate meeting summary.";
+
+        }
+    )
+
+    .finally(
+        () => {
+
+            button.disabled = false;
+
+
+            button.innerText =
+                "📝 Generate Meeting Summary";
+
+        }
+    );
+
+}
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Voice-to-Text Notes</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef3f7;
+        }
+
+        .container {
+            width: 700px;
+            max-width: 92%;
+            margin: 50px auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .meeting-info {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        #startBtn {
+            background: #27ae60;
+            color: white;
+        }
+
+        #stopBtn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        #saveBtn {
+            background: #3498db;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        button:disabled {
+            background: #aaa !important;
+            cursor: not-allowed;
+        }
+
+        .status {
+            text-align: center;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 220px;
+            box-sizing: border-box;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            resize: vertical;
+            font-size: 16px;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #3498db;
+        }
+
+        .notes-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        /* ==========================================
+           SAVED VOICE NOTES
+        ========================================== */
+
+        .saved-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .saved-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .voice-note-card {
+            background: #f8f9fa;
+            border-left: 5px solid #3498db;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .voice-note-user {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .voice-note-text {
+            color: #333;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .voice-note-time {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .no-notes {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #3498db;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>🎤 Voice-to-Text Notes</h1>
+
+
+        <!-- MEETING INFORMATION -->
+
+        <div class="meeting-info">
+
+            Meeting Code :
+            <strong>{{ meeting_code }}</strong>
+
+            <br>
+
+            User :
+            <strong>{{ username }}</strong>
+
+        </div>
+
+
+        <!-- RECORDING CONTROLS -->
+
+        <div class="controls">
+
+            <button
+                id="startBtn"
+                onclick="startRecording()">
+
+                🎙️ Start Recording
+
+            </button>
+
+
+            <button
+                id="stopBtn"
+                onclick="stopRecording()"
+                disabled>
+
+                🛑 Stop Recording
+
+            </button>
+
+        </div>
+
+
+        <!-- STATUS -->
+
+        <div
+            id="status"
+            class="status">
+
+            Ready to record
+
+        </div>
+
+
+        <!-- TRANSCRIBED TEXT -->
+
+        <div class="notes-title">
+
+            📝 Transcribed Notes
+
+        </div>
+
+
+        <textarea
+            id="voiceText"
+            placeholder="Your spoken words will appear here..."></textarea>
+
+
+        <!-- SAVE -->
+
+        <button
+            id="saveBtn"
+            onclick="saveVoiceNote()">
+
+            💾 Save Voice Note
+
+        </button>
+
+
+        <div
+            id="message"
+            class="message">
+        </div>
+
+
+        <!-- ==========================================
+             SAVED VOICE NOTES
+        ========================================== -->
+
+        <div class="saved-section">
+
+            <div class="saved-title">
+
+                📝 Saved Voice Notes
+
+            </div>
+
+
+            <div id="savedNotes">
+
+                {% if voice_notes %}
+
+                    {% for note in voice_notes %}
+
+                        <div class="voice-note-card">
+
+                            <div class="voice-note-user">
+
+                                👤 {{ note.UserName }}
+
+                            </div>
+
+
+                            <div class="voice-note-text">
+
+                                {{ note.VoiceText }}
+
+                            </div>
+
+
+                            <div class="voice-note-time">
+
+                                🕘 {{ note.CreatedAt }}
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="no-notes">
+
+                        🎤 No saved voice notes yet.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- BACK -->
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="back">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let recognition;
+let isRecording = false;
+
+
+/* ==========================================
+   CHECK BROWSER SUPPORT
+========================================== */
+
+if (
+    !("webkitSpeechRecognition" in window) &&
+    !("SpeechRecognition" in window)
+) {
+
+    document.getElementById("status").innerText =
+        "❌ Voice recognition is not supported in this browser.";
+
+}
+
+
+/* ==========================================
+   CREATE SPEECH RECOGNITION
+========================================== */
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+
+if (SpeechRecognition) {
+
+    recognition = new SpeechRecognition();
+
+    recognition.continuous = true;
+
+    recognition.interimResults = true;
+
+    recognition.lang = "en-IN";
+
+
+    recognition.onstart = function() {
+
+        isRecording = true;
+
+        document.getElementById("status").innerText =
+            "🎙️ Listening... Speak now";
+
+        document.getElementById("startBtn").disabled = true;
+
+        document.getElementById("stopBtn").disabled = false;
+
+    };
+
+
+    recognition.onresult = function(event) {
+
+        let finalText = "";
+
+        for (
+            let i = event.resultIndex;
+            i < event.results.length;
+            i++
+        ) {
+
+            if (event.results[i].isFinal) {
+
+                finalText +=
+                    event.results[i][0].transcript + " ";
+
+            }
+
+        }
+
+
+        if (finalText) {
+
+            const textarea =
+                document.getElementById("voiceText");
+
+            textarea.value += finalText;
+
+        }
+
+    };
+
+
+    recognition.onerror = function(event) {
+
+        console.log(
+            "Speech recognition error:",
+            event.error
+        );
+
+        document.getElementById("status").innerText =
+            "❌ Voice recognition error";
+
+        isRecording = false;
+
+        document.getElementById("startBtn").disabled = false;
+
+        document.getElementById("stopBtn").disabled = true;
+
+    };
+
+
+    recognition.onend = function() {
+
+        if (isRecording) {
+
+            try {
+
+                recognition.start();
+
+            } catch (error) {
+
+                console.log(error);
+
+            }
+
+        }
+
+    };
+
+}
+
+
+/* ==========================================
+   START RECORDING
+========================================== */
+
+function startRecording() {
+
+    if (!recognition) {
+
+        alert(
+            "Voice recognition is not supported in this browser."
+        );
+
+        return;
+
+    }
+
+    try {
+
+        recognition.start();
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+
+}
+
+
+/* ==========================================
+   STOP RECORDING
+========================================== */
+
+function stopRecording() {
+
+    if (!recognition) {
+
+        return;
+
+    }
+
+    isRecording = false;
+
+    recognition.stop();
+
+    document.getElementById("status").innerText =
+        "⏹️ Recording stopped";
+
+    document.getElementById("startBtn").disabled = false;
+
+    document.getElementById("stopBtn").disabled = true;
+
+}
+
+
+/* ==========================================
+   SAVE VOICE NOTE
+========================================== */
+
+function saveVoiceNote() {
+
+    const voiceText =
+        document.getElementById("voiceText").value.trim();
+
+    const message =
+        document.getElementById("message");
+
+
+    if (!voiceText) {
+
+        message.style.color = "red";
+
+        message.innerText =
+            "❌ Please record something first.";
+
+        return;
+
+    }
+
+
+    const formData =
+        new FormData();
+
+    formData.append(
+        "voice_text",
+        voiceText
+    );
+
+
+    fetch(
+        "{{ url_for('save_voice_note') }}",
+        {
+            method: "POST",
+            body: formData
+        }
+    )
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        if (data.success) {
+
+            message.style.color = "green";
+
+            message.innerText =
+                "✅ Voice note saved successfully!";
+
+
+            /*
+             * Reload page so the newly saved
+             * voice note appears immediately.
+             */
+
+            setTimeout(function() {
+
+                window.location.reload();
+
+            }, 700);
+
+        }
+
+        else {
+
+            message.style.color = "red";
+
+            message.innerText =
+                "❌ " + data.message;
+
+        }
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+        message.style.color = "red";
+
+        message.innerText =
+            "❌ Unable to save voice note.";
+
+    });
+
+}
+
+</script>
+
+
+</body>
+
+</html>

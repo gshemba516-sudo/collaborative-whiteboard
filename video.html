@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Meeting Room</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            overflow: hidden;
+        }
+
+        /* =========================
+           HEADER
+        ========================== */
+
+        .meeting-header {
+            height: 60px;
+            background: #1f2937;
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 20px;
+        }
+
+        .meeting-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        /* =========================
+           MAIN LAYOUT
+        ========================== */
+
+        .meeting-container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        /* =========================
+           VIDEO AREA
+        ========================== */
+
+        .video-section {
+            flex: 1;
+            min-width: 0;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            background: #111827;
+        }
+
+        #video {
+            width: 80%;
+            max-width: 800px;
+            height: 450px;
+
+            background: black;
+
+            border: 3px solid white;
+            border-radius: 10px;
+
+            object-fit: cover;
+        }
+
+        .video-controls {
+            margin-top: 20px;
+
+            display: flex;
+            gap: 10px;
+        }
+
+        .video-controls button {
+            padding: 11px 18px;
+
+            border: none;
+            border-radius: 6px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+        }
+
+        .video-controls button:hover {
+            opacity: 0.85;
+        }
+
+        /* =========================
+           SIDE PANEL
+        ========================== */
+
+        .side-panel {
+            width: 500px;
+            min-width: 500px;
+
+            background: white;
+
+            border-left: 1px solid #ccc;
+
+            display: flex;
+            flex-direction: column;
+
+            overflow: hidden;
+        }
+
+        /* =========================
+           MODULE BUTTONS
+        ========================== */
+
+        .module-buttons {
+            height: 50px;
+
+            display: flex;
+
+            border-bottom: 1px solid #ddd;
+
+            background: #f8f9fa;
+        }
+
+        .module-buttons button {
+            flex: 1;
+
+            border: none;
+
+            background: #f8f9fa;
+
+            cursor: pointer;
+
+            font-size: 14px;
+        }
+
+        .module-buttons button:hover {
+            background: #e5e7eb;
+        }
+
+        .module-buttons button.active {
+            background: #dbeafe;
+
+            font-weight: bold;
+
+            color: #1d4ed8;
+        }
+
+        /* =========================
+           MODULE
+        ========================== */
+
+        .module-content {
+            flex: 1;
+
+            min-height: 0;
+
+            overflow: hidden;
+        }
+
+        .module {
+            display: none;
+
+            width: 100%;
+            height: 100%;
+        }
+
+        .module.active {
+            display: flex;
+
+            flex-direction: column;
+        }
+
+        /* =====================================================
+           WHITEBOARD
+        ====================================================== */
+
+        #whiteboardModule {
+            background: white;
+        }
+
+        .whiteboard-toolbar {
+            padding: 8px;
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 5px;
+
+            background: #f3f4f6;
+
+            border-bottom: 1px solid #ddd;
+
+            max-height: 110px;
+
+            overflow-y: auto;
+        }
+
+        .whiteboard-toolbar button {
+            padding: 6px 9px;
+
+            border: 1px solid #ccc;
+
+            background: white;
+
+            border-radius: 5px;
+
+            cursor: pointer;
+
+            font-size: 12px;
+        }
+
+        .whiteboard-toolbar button:hover {
+            background: #e5e7eb;
+        }
+
+        .whiteboard-toolbar button.active {
+            background: #dbeafe;
+
+            border-color: #3b82f6;
+        }
+
+        .whiteboard-toolbar label {
+            font-size: 12px;
+
+            display: flex;
+
+            align-items: center;
+        }
+
+        .whiteboard-toolbar input[type="color"] {
+            width: 32px;
+
+            height: 28px;
+
+            padding: 0;
+        }
+
+        .whiteboard-toolbar input[type="range"] {
+            width: 70px;
+        }
+
+        .whiteboard-board {
+            flex: 1;
+
+            min-height: 0;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            background: #e5e7eb;
+
+            padding: 8px;
+
+            overflow: hidden;
+        }
+
+        #canvas {
+            background: white;
+
+            border: 1px solid #999;
+
+            width: 100%;
+
+            height: 100%;
+
+            touch-action: none;
+        }
+
+        /* =====================================================
+           CHAT
+        ====================================================== */
+
+        #chatModule {
+            background: #eef3f7;
+
+            overflow-y: auto;
+
+            height: 100%;
+        }
+
+        .chat-header {
+            background: #2c3e50;
+
+            color: white;
+
+            padding: 15px;
+
+            text-align: center;
+
+            flex-shrink: 0;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .logged-user {
+            margin-top: 5px;
+
+            font-size: 13px;
+        }
+
+        .chat-box {
+            height: 230px;
+
+            padding: 12px;
+
+            overflow-y: auto;
+
+            background: #f8f9fa;
+
+            flex-shrink: 0;
+        }
+
+        .message {
+            margin-bottom: 10px;
+
+            padding: 9px 12px;
+
+            background: white;
+
+            border-radius: 8px;
+
+            border-left: 4px solid #3498db;
+
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        .username {
+            font-weight: bold;
+
+            color: #2c3e50;
+        }
+
+        .message-text {
+            margin-left: 5px;
+
+            color: #333;
+
+            word-break: break-word;
+        }
+
+        .no-message {
+            text-align: center;
+
+            color: #888;
+
+            margin-top: 90px;
+        }
+
+        .input-area {
+            display: flex;
+
+            gap: 7px;
+
+            padding: 10px;
+
+            background: white;
+
+            border-bottom: 1px solid #ddd;
+
+            flex-shrink: 0;
+        }
+
+        .message-input {
+            flex: 1;
+
+            padding: 10px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 7px;
+
+            outline: none;
+        }
+
+        .send-btn {
+            padding: 10px 15px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            background: #3498db;
+
+            color: white;
+
+            cursor: pointer;
+        }
+
+        /* =====================================================
+           VOICE NOTES
+        ====================================================== */
+
+        .voice-area {
+            padding: 12px;
+
+            background: white;
+
+            border-bottom: 1px solid #ddd;
+        }
+
+        .voice-title {
+            font-size: 16px;
+
+            font-weight: bold;
+
+            color: #2c3e50;
+
+            margin-bottom: 8px;
+        }
+
+        .voice-buttons {
+            display: flex;
+
+            gap: 7px;
+        }
+
+        .voice-btn {
+            flex: 1;
+
+            padding: 9px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            color: white;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .start-voice-btn {
+            background: #27ae60;
+        }
+
+        .stop-voice-btn {
+            background: #e74c3c;
+        }
+
+        .save-voice-btn {
+            width: 100%;
+
+            margin-top: 8px;
+
+            padding: 9px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            background: #f39c12;
+
+            color: white;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .voice-status {
+            margin-top: 8px;
+
+            padding: 8px;
+
+            background: #f8f9fa;
+
+            border-radius: 7px;
+
+            color: #555;
+
+            font-size: 12px;
+        }
+
+        .voice-text-box {
+            width: 100%;
+
+            min-height: 70px;
+
+            margin-top: 8px;
+
+            padding: 8px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 7px;
+
+            resize: vertical;
+
+            outline: none;
+        }
+
+        .voice-note {
+            margin-top: 8px;
+
+            padding: 9px;
+
+            background: #f8f9fa;
+
+            border-radius: 7px;
+
+            border-left: 4px solid #f39c12;
+        }
+
+        .voice-note-user {
+            font-weight: bold;
+
+            color: #2c3e50;
+        }
+
+        .voice-note-text {
+            margin-top: 4px;
+
+            color: #333;
+
+            white-space: pre-wrap;
+
+            font-size: 13px;
+        }
+
+        .voice-note-time {
+            margin-top: 4px;
+
+            font-size: 11px;
+
+            color: #888;
+        }
+
+        /* =====================================================
+           SUMMARY
+        ====================================================== */
+
+        .summary-area {
+            padding: 12px;
+
+            background: white;
+        }
+
+        .summary-btn {
+            width: 100%;
+
+            padding: 10px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            background: #8e44ad;
+
+            color: white;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .summary-btn:disabled {
+            background: #aaa;
+        }
+
+        .summary-result {
+            display: none;
+
+            margin-top: 10px;
+
+            padding: 12px;
+
+            background: #f8f9fa;
+
+            border-radius: 8px;
+
+            border-left: 4px solid #8e44ad;
+        }
+
+        .summary-text,
+        .action-items {
+            white-space: pre-wrap;
+
+            line-height: 1.5;
+
+            color: #333;
+
+            font-size: 13px;
+        }
+
+        .action-section {
+            margin-top: 12px;
+        }
+
+        .success-message {
+            color: #198754;
+
+            font-weight: bold;
+
+            font-size: 13px;
+        }
+
+        .error-message {
+            color: #dc3545;
+
+            font-weight: bold;
+
+            font-size: 13px;
+        }
+
+        /* =====================================================
+           FILES
+        ====================================================== */
+
+        #filesModule {
+            padding: 20px;
+
+            background: #f8f9fa;
+
+            overflow-y: auto;
+        }
+
+        /* =====================================================
+           VERSION PANEL
+        ====================================================== */
+
+        .version-panel {
+            display: none;
+
+            position: fixed;
+
+            top: 80px;
+
+            right: 25px;
+
+            width: 360px;
+
+            max-height: 500px;
+
+            background: white;
+
+            border-radius: 12px;
+
+            box-shadow: 0 5px 25px rgba(0,0,0,0.25);
+
+            z-index: 1000;
+
+            overflow: hidden;
+        }
+
+        .version-panel.show {
+            display: block;
+        }
+
+        .version-overlay {
+            display: none;
+
+            position: fixed;
+
+            inset: 0;
+
+            background: rgba(0,0,0,0.25);
+
+            z-index: 999;
+        }
+
+        .version-overlay.show {
+            display: block;
+        }
+
+        .version-header {
+            background: #2c3e50;
+
+            color: white;
+
+            padding: 15px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+        }
+
+        .version-header h3 {
+            margin: 0;
+
+            font-size: 18px;
+        }
+
+        .close-version {
+            background: transparent;
+
+            border: none;
+
+            color: white;
+
+            font-size: 20px;
+
+            cursor: pointer;
+        }
+
+        .version-list {
+            max-height: 420px;
+
+            overflow-y: auto;
+
+            padding: 10px;
+        }
+
+        .version-item {
+            border: 1px solid #ddd;
+
+            border-radius: 8px;
+
+            padding: 12px;
+
+            margin-bottom: 10px;
+
+            background: #f8f9fa;
+        }
+
+        .version-name {
+            font-weight: bold;
+
+            color: #2c3e50;
+
+            margin-bottom: 5px;
+        }
+
+        .version-info {
+            font-size: 13px;
+
+            color: #777;
+
+            margin-bottom: 8px;
+
+            line-height: 1.5;
+        }
+
+        .version-actions {
+            display: flex;
+
+            gap: 7px;
+
+            flex-wrap: wrap;
+        }
+
+        .version-actions button {
+            border: none;
+
+            padding: 6px 10px;
+
+            border-radius: 6px;
+
+            cursor: pointer;
+
+            font-size: 12px;
+        }
+
+        .view-version {
+            background: #3498db;
+
+            color: white;
+        }
+
+        .restore-version {
+            background: #27ae60;
+
+            color: white;
+        }
+
+        .delete-version {
+            background: #e74c3c;
+
+            color: white;
+        }
+
+        .no-versions {
+            text-align: center;
+
+            padding: 30px;
+
+            color: #888;
+        }
+
+        .version-status {
+            text-align: center;
+
+            padding: 10px;
+
+            font-size: 13px;
+
+            color: #555;
+        }
+
+        @media (max-width: 900px) {
+
+            .side-panel {
+                width: 400px;
+
+                min-width: 400px;
+            }
+
+            #video {
+                width: 90%;
+
+                height: 350px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+====================================================== -->
+
+<header class="meeting-header">
+
+    <h2>
+
+        <i class="fa-solid fa-video"></i>
+
+        Meeting Room
+
+    </h2>
+
+    <span>
+
+        Video Conference
+
+    </span>
+
+</header>
+
+
+
+<!-- =====================================================
+     MAIN
+====================================================== -->
+
+<div class="meeting-container">
+
+
+    <!-- =================================================
+         VIDEO
+    ================================================== -->
+
+    <div class="video-section">
+
+        <video id="video"
+               autoplay>
+        </video>
+
+
+        <div class="video-controls">
+
+            <button onclick="startVideo()">
+
+                🎥 Start Camera
+
+            </button>
+
+
+            <button onclick="stopVideo()">
+
+                ⛔ Stop Camera
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         RIGHT PANEL
+    ================================================== -->
+
+    <div class="side-panel">
+
+
+        <!-- MODULE BUTTONS -->
+
+        <div class="module-buttons">
+
+            <button
+                class="active"
+                onclick="openModule('whiteboardModule', this)">
+
+                🖊️ Whiteboard
+
+            </button>
+
+
+            <button
+                onclick="openModule('chatModule', this)">
+
+                💬 Chat
+
+            </button>
+
+
+          <button onclick="openModule('filesModule', this)">
+    📁 Files
+</button>
+        </div>
+
+
+
+        <div class="module-content">
+
+
+            <!-- =================================================
+                 WHITEBOARD
+            ================================================== -->
+
+            <div id="whiteboardModule"
+                 class="module active">
+
+
+                <div class="whiteboard-toolbar">
+
+
+                    <button id="pencil"
+                            class="tool active"
+                            type="button">
+
+                        <i class="fa-solid fa-pencil"></i>
+                        Pencil
+
+                    </button>
+
+
+                    <button id="eraser"
+                            class="tool"
+                            type="button">
+
+                        <i class="fa-solid fa-eraser"></i>
+                        Eraser
+
+                    </button>
+
+
+                    <button id="line"
+                            class="tool"
+                            type="button">
+
+                        <i class="fa-solid fa-slash"></i>
+                        Line
+
+                    </button>
+
+
+                    <button id="rectangle"
+                            class="tool"
+                            type="button">
+
+                        <i class="fa-regular fa-square"></i>
+                        Rectangle
+
+                    </button>
+
+
+                    <button id="circle"
+                            class="tool"
+                            type="button">
+
+                        <i class="fa-regular fa-circle"></i>
+                        Circle
+
+                    </button>
+
+
+                    <button id="text"
+                            class="tool"
+                            type="button">
+
+                        <i class="fa-solid fa-font"></i>
+                        Text
+
+                    </button>
+
+
+                    <button id="aiRecognize"
+                            class="tool"
+                            type="button">
+
+                        <i class="fa-solid fa-robot"></i>
+                        AI
+
+                    </button>
+
+
+                    <label>
+
+                        Color
+
+                    </label>
+
+
+                    <input type="color"
+                           id="colorPicker"
+                           value="#000000">
+
+
+                    <label>
+
+                        Brush
+
+                    </label>
+
+
+                    <input type="range"
+                           id="brushSize"
+                           min="1"
+                           max="25"
+                           value="3">
+
+
+                    <button id="undo"
+                            type="button">
+
+                        ↶ Undo
+
+                    </button>
+
+
+                    <button id="redo"
+                            type="button">
+
+                        ↷ Redo
+
+                    </button>
+
+
+                    <button id="clear"
+                            type="button">
+
+                        🗑 Clear
+
+                    </button>
+
+
+                    <button id="save"
+                            type="button">
+
+                        💾 Save PNG
+
+                    </button>
+
+
+                    <button id="saveVersion"
+                            type="button">
+
+                        💾 Save Version
+
+                    </button>
+
+
+                    <button id="versionHistory"
+                            type="button">
+
+                        🕘 History
+
+                    </button>
+
+                </div>
+
+
+                <div class="whiteboard-board">
+
+                    <canvas id="canvas"></canvas>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CHAT MODULE
+            ================================================== -->
+
+            <div id="chatModule"
+                 class="module">
+
+
+                <div class="chat-header">
+
+                    <h3>💬 Live Chat</h3>
+
+                    <div class="logged-user">
+
+                        Logged in User :
+
+                        <strong>{{ username }}</strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CHAT MESSAGES -->
+
+                <div class="chat-box">
+
+                    {% if messages %}
+
+                        {% for msg in messages %}
+
+                            <div class="message">
+
+                                <span class="username">
+
+                                    {{ msg.UserName }}
+
+                                </span>
+
+                                <span class="message-text">
+
+                                    : {{ msg.Message }}
+
+                                </span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="no-message">
+
+                            💬 No messages yet.
+                            Start the conversation!
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- SEND MESSAGE -->
+
+                <form method="POST">
+
+                    <div class="input-area">
+
+                        <input
+                            type="text"
+                            name="message"
+                            class="message-input"
+                            placeholder="Type your message..."
+                            autocomplete="off"
+                            required
+                        >
+
+                        <button
+                            type="submit"
+                            class="send-btn">
+
+                            📤 Send
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <!-- VOICE NOTES -->
+
+                <div class="voice-area">
+
+                    <div class="voice-title">
+
+                        🎙️ Voice-to-Text Notes
+
+                    </div>
+
+
+                    <div class="voice-buttons">
+
+                        <button
+                            type="button"
+                            id="startVoiceButton"
+                            class="voice-btn start-voice-btn"
+                            onclick="startVoiceNote()">
+
+                            🎙️ Start Voice
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            id="stopVoiceButton"
+                            class="voice-btn stop-voice-btn"
+                            onclick="stopVoiceNote()"
+                            disabled>
+
+                            ⏹️ Stop
+
+                        </button>
+
+                    </div>
+
+
+                    <div id="voiceStatus"
+                         class="voice-status">
+
+                        🎤 Click Start Voice and speak.
+
+                    </div>
+
+
+                    <textarea
+                        id="voiceText"
+                        class="voice-text-box"
+                        placeholder="Your voice will appear here...">
+                    </textarea>
+
+
+                    <button
+                        type="button"
+                        id="saveVoiceButton"
+                        class="save-voice-btn"
+                        onclick="saveVoiceNote()">
+
+                        💾 Save Voice Note
+
+                    </button>
+
+
+                    <div id="voiceMessage"></div>
+
+
+                    <div class="voice-notes-list">
+
+                        <h5>
+
+                            📝 Saved Voice Notes
+
+                        </h5>
+
+
+                        <div id="savedVoiceNotes">
+
+                            <div class="voice-status">
+
+                                Loading saved notes...
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUMMARY -->
+
+                <div class="summary-area">
+
+                    <button
+                        type="button"
+                        class="summary-btn"
+                        id="summaryButton"
+                        onclick="generateSummary()">
+
+                        📝 Generate Meeting Summary
+
+                    </button>
+
+
+                    <div
+                        id="summaryResult"
+                        class="summary-result">
+
+                        <div id="statusMessage"></div>
+
+
+                        <h4>
+                            📋 Meeting Summary
+                        </h4>
+
+
+                        <div
+                            id="summaryText"
+                            class="summary-text">
+                        </div>
+
+
+                        <div class="action-section">
+
+                            <h4>
+                                ✅ Action Items
+                            </h4>
+
+
+                            <div
+                                id="actionItems"
+                                class="action-items">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 FILE MODULE
+            ================================================== -->
+
+<div id="filesModule" class="module">
+
+    <h3>📁 File Sharing</h3>
+
+    <div class="file-upload-box">
+
+        <h4>Upload Your File</h4>
+
+        <input type="file" id="meetingFile">
+
+        <button onclick="uploadMeetingFile()">
+            Upload File
+        </button>
+
+    </div>
+
+    <hr>
+
+    <h4>Shared Files</h4>
+
+    <div id="sharedFilesList">
+        <p>Loading shared files...</p>
+    </div>
+
+</div>
+
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     VERSION OVERLAY
+====================================================== -->
+
+<div id="versionOverlay"
+     class="version-overlay">
+</div>
+
+
+
+<!-- =====================================================
+     VERSION PANEL
+====================================================== -->
+
+<div id="versionPanel"
+     class="version-panel">
+
+
+    <div class="version-header">
+
+        <h3>
+
+            <i class="fa-solid fa-clock-rotate-left"></i>
+
+            Version History
+
+        </h3>
+
+
+        <button
+            id="closeVersion"
+            class="close-version"
+            type="button">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+    </div>
+
+
+    <div id="versionStatus"
+         class="version-status">
+    </div>
+
+
+    <div id="versionList"
+         class="version-list">
+
+        <div class="no-versions">
+
+            Loading versions...
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     VIDEO JS
+====================================================== -->
+
+<script src="{{ url_for('static', filename='video.js') }}"></script>
+
+
+
+<!-- =====================================================
+     WHITEBOARD JS
+====================================================== -->
+
+<script src="{{ url_for('static', filename='whiteboard.js') }}"></script>
+
+
+
+<script>
+
+/* =====================================================
+   MODULE SWITCHING
+===================================================== */
+
+function openModule(moduleName, button) {
+
+    const modules =
+        document.querySelectorAll(".module");
+
+
+    modules.forEach(function(module) {
+
+        module.classList.remove("active");
+
+    });
+
+
+    document.getElementById(moduleName)
+        .classList.add("active");
+
+
+    const buttons =
+        document.querySelectorAll(
+            ".module-buttons button"
+        );
+
+
+    buttons.forEach(function(btn) {
+
+        btn.classList.remove("active");
+
+    });
+
+
+    button.classList.add("active");
+
+}
+
+
+
+/* =====================================================
+   VOICE RECOGNITION
+===================================================== */
+
+let recognition = null;
+
+let isRecording = false;
+
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+
+if (SpeechRecognition) {
+
+    recognition =
+        new SpeechRecognition();
+
+
+    recognition.continuous = true;
+
+    recognition.interimResults = true;
+
+    recognition.lang = "en-IN";
+
+
+    recognition.onstart =
+        function() {
+
+            isRecording = true;
+
+
+            document.getElementById(
+                "voiceStatus"
+            ).innerText =
+                "🎙️ Listening...";
+
+
+            document.getElementById(
+                "startVoiceButton"
+            ).disabled = true;
+
+
+            document.getElementById(
+                "stopVoiceButton"
+            ).disabled = false;
+
+        };
+
+
+    recognition.onresult =
+        function(event) {
+
+            let finalText = "";
+
+
+            for (
+                let i = event.resultIndex;
+                i < event.results.length;
+                i++
+            ) {
+
+                finalText +=
+                    event.results[i][0].transcript;
+
+            }
+
+
+            document.getElementById(
+                "voiceText"
+            ).value = finalText;
+
+        };
+
+
+    recognition.onerror =
+        function(event) {
+
+            console.log(
+                "Speech error:",
+                event.error
+            );
+
+
+            document.getElementById(
+                "voiceStatus"
+            ).innerText =
+                "❌ Voice error: " +
+                event.error;
+
+
+            isRecording = false;
+
+
+            document.getElementById(
+                "startVoiceButton"
+            ).disabled = false;
+
+
+            document.getElementById(
+                "stopVoiceButton"
+            ).disabled = true;
+
+        };
+
+
+    recognition.onend =
+        function() {
+
+            if (isRecording) {
+
+                try {
+
+                    recognition.start();
+
+                }
+
+                catch(error) {
+
+                    console.log(error);
+
+                }
+
+            }
+
+        };
+
+}
+
+
+/* =====================================================
+   START VOICE
+===================================================== */
+
+function startVoiceNote() {
+
+    if (!recognition) {
+
+        document.getElementById(
+            "voiceStatus"
+        ).innerText =
+            "❌ Voice recognition not supported. Use Chrome.";
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "voiceMessage"
+    ).innerHTML = "";
+
+
+    try {
+
+        recognition.start();
+
+    }
+
+    catch(error) {
+
+        console.log(error);
+
+    }
+
+}
+
+
+/* =====================================================
+   STOP VOICE
+===================================================== */
+
+function stopVoiceNote() {
+
+    if (!recognition) {
+
+        return;
+
+    }
+
+
+    isRecording = false;
+
+
+    recognition.stop();
+
+
+    document.getElementById(
+        "voiceStatus"
+    ).innerText =
+        "⏹️ Recording stopped.";
+
+
+    document.getElementById(
+        "startVoiceButton"
+    ).disabled = false;
+
+
+    document.getElementById(
+        "stopVoiceButton"
+    ).disabled = true;
+
+}
+
+
+/* =====================================================
+   SAVE VOICE NOTE
+===================================================== */
+
+function saveVoiceNote() {
+
+    const voiceText =
+        document.getElementById(
+            "voiceText"
+        ).value.trim();
+
+
+    const voiceMessage =
+        document.getElementById(
+            "voiceMessage"
+        );
+
+
+    if (!voiceText) {
+
+        voiceMessage.className =
+            "error-message";
+
+        voiceMessage.innerText =
+            "❌ Please record a voice note first.";
+
+        return;
+
+    }
+
+
+    const formData =
+        new FormData();
+
+
+    formData.append(
+        "voice_text",
+        voiceText
+    );
+
+
+    voiceMessage.className =
+        "success-message";
+
+
+    voiceMessage.innerText =
+        "⏳ Saving voice note...";
+
+
+    fetch(
+        "{{ url_for('save_voice_note') }}",
+        {
+            method: "POST",
+
+            body: formData
+        }
+    )
+
+    .then(response =>
+        response.json()
+    )
+
+    .then(data => {
+
+        if (data.success) {
+
+            voiceMessage.className =
+                "success-message";
+
+
+            voiceMessage.innerText =
+                "✅ Voice note saved successfully!";
+
+
+            loadVoiceNotes();
+
+        }
+
+        else {
+
+            voiceMessage.className =
+                "error-message";
+
+
+            voiceMessage.innerText =
+                "❌ " + data.message;
+
+        }
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+
+        voiceMessage.className =
+            "error-message";
+
+
+        voiceMessage.innerText =
+            "❌ Unable to save voice note.";
+
+    });
+
+}
+
+
+/* =====================================================
+   LOAD VOICE NOTES
+===================================================== */
+
+function loadVoiceNotes() {
+
+    fetch(
+        "{{ url_for('voice_notes') }}"
+    )
+
+    .then(response =>
+        response.json()
+    )
+
+    .then(data => {
+
+        const container =
+            document.getElementById(
+                "savedVoiceNotes"
+            );
+
+
+        if (!data.success) {
+
+            container.innerHTML =
+                '<div class="voice-status">Unable to load notes.</div>';
+
+            return;
+
+        }
+
+
+        if (!data.notes.length) {
+
+            container.innerHTML =
+                '<div class="voice-status">No voice notes saved yet.</div>';
+
+            return;
+
+        }
+
+
+        let html = "";
+
+
+        data.notes.forEach(note => {
+
+            html += `
+
+                <div class="voice-note">
+
+                    <div class="voice-note-user">
+
+                        👤 ${escapeHtml(note.username)}
+
+                    </div>
+
+
+                    <div class="voice-note-text">
+
+                        ${escapeHtml(note.voice_text)}
+
+                    </div>
+
+
+                    <div class="voice-note-time">
+
+                        🕘 ${escapeHtml(note.created_at)}
+
+                    </div>
+
+                </div>
+
+            `;
+
+        });
+
+
+        container.innerHTML = html;
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+    });
+
+}
+
+
+/* =====================================================
+   MEETING SUMMARY
+===================================================== */
+
+function generateSummary() {
+
+    const button =
+        document.getElementById(
+            "summaryButton"
+        );
+
+
+    const result =
+        document.getElementById(
+            "summaryResult"
+        );
+
+
+    const summaryText =
+        document.getElementById(
+            "summaryText"
+        );
+
+
+    const actionItems =
+        document.getElementById(
+            "actionItems"
+        );
+
+
+    const statusMessage =
+        document.getElementById(
+            "statusMessage"
+        );
+
+
+    button.disabled = true;
+
+
+    button.innerText =
+        "⏳ Generating Summary...";
+
+
+    result.style.display =
+        "block";
+
+
+    statusMessage.className =
+        "success-message";
+
+
+    statusMessage.innerText =
+        "Please wait...";
+
+
+    summaryText.innerText = "";
+
+    actionItems.innerText = "";
+
+
+    fetch(
+        "{{ url_for('generate_summary') }}",
+        {
+            method: "POST"
+        }
+    )
+
+    .then(response =>
+        response.json()
+    )
+
+    .then(data => {
+
+        if (data.success) {
+
+            statusMessage.className =
+                "success-message";
+
+
+            statusMessage.innerText =
+                "✅ Summary generated successfully!";
+
+
+            summaryText.innerText =
+                data.summary;
+
+
+            actionItems.innerText =
+                data.action_items;
+
+        }
+
+        else {
+
+            statusMessage.className =
+                "error-message";
+
+
+            statusMessage.innerText =
+                "❌ " + data.message;
+
+        }
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+
+        statusMessage.className =
+            "error-message";
+
+
+        statusMessage.innerText =
+            "❌ Unable to generate summary.";
+
+    })
+
+    .finally(() => {
+
+        button.disabled = false;
+
+
+        button.innerText =
+            "📝 Generate Meeting Summary";
+
+    });
+
+}
+
+
+/* =====================================================
+   ESCAPE HTML
+===================================================== */
+
+function escapeHtml(text) {
+
+    const div =
+        document.createElement("div");
+
+
+    div.textContent =
+        text;
+
+
+    return div.innerHTML;
+
+}
+
+
+/* =====================================================
+   VERSION HISTORY
+===================================================== */
+
+const saveVersionButton =
+    document.getElementById(
+        "saveVersion"
+    );
+
+
+const versionHistoryButton =
+    document.getElementById(
+        "versionHistory"
+    );
+
+
+const versionPanel =
+    document.getElementById(
+        "versionPanel"
+    );
+
+
+const versionOverlay =
+    document.getElementById(
+        "versionOverlay"
+    );
+
+
+const closeVersionButton =
+    document.getElementById(
+        "closeVersion"
+    );
+
+
+const versionList =
+    document.getElementById(
+        "versionList"
+    );
+
+
+const versionStatus =
+    document.getElementById(
+        "versionStatus"
+    );
+
+
+/* SAVE VERSION */
+
+saveVersionButton.onclick =
+    async function() {
+
+        const canvas =
+            document.getElementById(
+                "canvas"
+            );
+
+
+        if (!canvas) {
+
+            alert(
+                "Whiteboard canvas not found."
+            );
+
+            return;
+
+        }
+
+
+        const versionName =
+            prompt(
+                "Enter a name for this version:"
+            );
+
+
+        if (
+            !versionName ||
+            versionName.trim() === ""
+        ) {
+
+            return;
+
+        }
+
+
+        const formData =
+            new FormData();
+
+
+        formData.append(
+            "canvas_data",
+            canvas.toDataURL("image/png")
+        );
+
+
+        formData.append(
+            "version_name",
+            versionName.trim()
+        );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "{{ url_for('save_whiteboard_version') }}",
+                    {
+                        method: "POST",
+
+                        body: formData
+                    }
+                );
+
+
+            const result =
+                await response.json();
+
+
+            if (result.success) {
+
+                alert(
+                    "✅ Whiteboard version saved successfully!"
+                );
+
+
+                if (
+                    versionPanel.classList.contains(
+                        "show"
+                    )
+                ) {
+
+                    loadVersions();
+
+                }
+
+            }
+
+            else {
+
+                alert(
+                    "❌ " + result.message
+                );
+
+            }
+
+        }
+
+        catch(error) {
+
+            console.error(error);
+
+
+            alert(
+                "❌ Error saving whiteboard version."
+            );
+
+        }
+
+    };
+
+
+/* OPEN HISTORY */
+
+versionHistoryButton.onclick =
+    function() {
+
+        versionPanel.classList.add(
+            "show"
+        );
+
+
+        versionOverlay.classList.add(
+            "show"
+        );
+
+
+        loadVersions();
+
+    };
+
+
+/* CLOSE */
+
+function closeVersionPanel() {
+
+    versionPanel.classList.remove(
+        "show"
+    );
+
+
+    versionOverlay.classList.remove(
+        "show"
+    );
+
+}
+
+
+closeVersionButton.onclick =
+    closeVersionPanel;
+
+
+versionOverlay.onclick =
+    closeVersionPanel;
+
+
+/* LOAD VERSIONS */
+
+async function loadVersions() {
+
+    versionList.innerHTML =
+        '<div class="no-versions">Loading versions...</div>';
+
+
+    try {
+
+        const response =
+            await fetch(
+                "{{ url_for('whiteboard_versions') }}"
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !result.success ||
+            !result.versions ||
+            result.versions.length === 0
+        ) {
+
+            versionList.innerHTML =
+                '<div class="no-versions">📝 No saved versions yet.</div>';
+
+            return;
+
+        }
+
+
+        versionList.innerHTML = "";
+
+
+        result.versions.forEach(
+            function(version) {
+
+                const item =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                item.className =
+                    "version-item";
+
+
+                item.innerHTML = `
+
+                    <div class="version-name">
+
+                        📄 ${escapeHtml(
+                            version.name ||
+                            "Untitled Version"
+                        )}
+
+                    </div>
+
+
+                    <div class="version-info">
+
+                        👤 ${escapeHtml(
+                            version.username ||
+                            "Unknown"
+                        )}
+
+                        <br>
+
+                        🕐 ${escapeHtml(
+                            version.created_at ||
+                            ""
+                        )}
+
+                    </div>
+
+
+                    <div class="version-actions">
+
+                        <button
+                            class="view-version"
+                            onclick="viewVersion(${version.id})">
+
+                            👁 View
+
+                        </button>
+
+
+                        <button
+                            class="restore-version"
+                            onclick="restoreVersion(${version.id})">
+
+                            ↩ Restore
+
+                        </button>
+
+
+                        {% if is_admin %}
+
+                        <button
+                            class="delete-version"
+                            onclick="deleteVersion(${version.id})">
+
+                            🗑 Delete
+
+                        </button>
+
+                        {% endif %}
+
+                    </div>
+
+                `;
+
+
+                versionList.appendChild(
+                    item
+                );
+
+            }
+        );
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+
+        versionList.innerHTML =
+            '<div class="no-versions">❌ Unable to load versions.</div>';
+
+    }
+
+}
+
+
+/* GET VERSION */
+
+async function getVersion(versionId) {
+
+    const response =
+        await fetch(
+            "/whiteboard_version/" +
+            versionId
+        );
+
+
+    if (!response.ok) {
+
+        throw new Error(
+            "Unable to fetch version."
+        );
+
+    }
+
+
+    const result =
+        await response.json();
+
+
+    if (!result.success) {
+
+        throw new Error(
+            result.message ||
+            "Version not found."
+        );
+
+    }
+
+
+    return result.version;
+
+}
+
+
+/* VIEW VERSION */
+
+async function viewVersion(versionId) {
+
+    try {
+
+        const version =
+            await getVersion(
+                versionId
+            );
+
+
+        const img =
+            new Image();
+
+
+        img.onload =
+            function() {
+
+                const canvas =
+                    document.getElementById(
+                        "canvas"
+                    );
+
+
+                const ctx =
+                    canvas.getContext(
+                        "2d"
+                    );
+
+
+                ctx.clearRect(
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+
+                ctx.drawImage(
+                    img,
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+            };
+
+
+        img.src =
+            version.canvas_data;
+
+    }
+
+    catch(error) {
+
+        alert(
+            "❌ " + error.message
+        );
+
+    }
+
+}
+
+
+/* RESTORE */
+
+async function restoreVersion(versionId) {
+
+    if (
+        !confirm(
+            "Restore this whiteboard version?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const version =
+            await getVersion(
+                versionId
+            );
+
+
+        const img =
+            new Image();
+
+
+        img.onload =
+            function() {
+
+                const canvas =
+                    document.getElementById(
+                        "canvas"
+                    );
+
+
+                const ctx =
+                    canvas.getContext(
+                        "2d"
+                    );
+
+
+                ctx.clearRect(
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+
+                ctx.drawImage(
+                    img,
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+
+                alert(
+                    "✅ Version restored successfully!"
+                );
+
+            };
+
+
+        img.src =
+            version.canvas_data;
+
+    }
+
+    catch(error) {
+
+        alert(
+            "❌ " + error.message
+        );
+
+    }
+
+}
+
+
+/* DELETE */
+
+async function deleteVersion(versionId) {
+
+    if (
+        !confirm(
+            "Delete this version?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/delete_whiteboard_version/" +
+                versionId,
+                {
+                    method: "POST"
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (result.success) {
+
+            alert(
+                "✅ Version deleted successfully."
+            );
+
+
+            loadVersions();
+
+        }
+
+        else {
+
+            alert(
+                "❌ " +
+                result.message
+            );
+
+        }
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+
+        alert(
+            "❌ Unable to delete version."
+        );
+
+    }
+
+}
+
+
+/* =====================================================
+   PAGE LOAD
+===================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        loadVoiceNotes();
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>User Registration</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="register-bg">
+
+<div class="register-card">
+
+<h2><i class="fa-solid fa-user-plus"></i> Create Account</h2>
+
+<p>Join Collaborative Whiteboard</p>
+
+<form action="/register" method="POST">
+
+<div class="mb-3">
+
+<label>Full Name</label>
+
+<input type="text" class="form-control" name="fullname" placeholder="Enter Full Name" required>
+
+</div>
+
+<div class="mb-3">
+
+<label>User Name</label>
+
+<input type="text" class="form-control" name="username" placeholder="Enter User Name" required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Email Address</label>
+
+<input type="email" class="form-control" name="email" placeholder="Enter Email" required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Mobile Number</label>
+
+<input type="text" class="form-control" name="mobile" placeholder="Enter Mobile Number" required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Password</label>
+
+<input type="password" class="form-control" name="password" placeholder="Create Password" required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Confirm Password</label>
+
+<input type="password" class="form-control" name="confirm" placeholder="Confirm Password" required>
+
+</div>
+
+<div class="form-check mb-3">
+
+<input class="form-check-input" type="checkbox" required>
+
+<label class="form-check-label">
+
+I Agree Terms & Conditions
+
+</label>
+
+</div>
+
+<button class="btn btn-primary w-100">
+
+Create Account
+
+</button>
+
+</form>
+
+<hr>
+
+<p class="text-center">
+
+Already have an account?
+
+<a href="/login">Login</a>
+
+</p>
+
+<p class="text-center">
+
+<a href="/">⬅ Back Home</a>
+
+</p>
+
+</div>
+
+</div>
+
+</body>
+
+</html>

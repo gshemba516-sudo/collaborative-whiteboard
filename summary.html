@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Automatic Meeting Summary</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .header {
+            background: #1f2937;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .meeting-code {
+            background: #374151;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .generate-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .generate-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 18px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .summary-box {
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .action-box {
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f9fafb;
+            border-left: 4px solid #2563eb;
+            border-radius: 5px;
+        }
+
+        .old-summary {
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .date {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 18px;
+            background: #374151;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>📝 Automatic Meeting Summary</h1>
+
+        <div class="meeting-code">
+            Meeting: {{ meeting_code }}
+        </div>
+
+    </div>
+
+
+    <!-- MAIN -->
+
+    <div class="container">
+
+
+        <!-- GENERATE SUMMARY -->
+
+        <div class="card">
+
+            <h2>Generate Summary</h2>
+
+            <p>
+                Generate an automatic summary from the meeting
+                chat messages.
+            </p>
+
+            <br>
+
+            <button
+                class="generate-btn"
+                onclick="generateSummary()">
+
+                ✨ Generate Meeting Summary
+
+            </button>
+
+
+            <!-- GENERATED RESULT -->
+
+            <div
+                id="result"
+                class="result">
+
+                <h3>📋 Summary</h3>
+
+                <br>
+
+                <div
+                    id="summaryText"
+                    class="summary-box">
+                </div>
+
+                <br>
+
+                <h3>✅ Action Items</h3>
+
+                <br>
+
+                <div
+                    id="actionItems"
+                    class="action-box">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CHAT MESSAGES -->
+
+        <div class="card">
+
+            <h2>💬 Meeting Discussion</h2>
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="message">
+
+                        <strong>
+                            {{ message.UserName }}
+                        </strong>
+
+                        <p>
+                            {{ message.Message }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>
+                    No chat messages available.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PREVIOUS SUMMARIES -->
+
+        <div class="card">
+
+            <h2>🕘 Previous Summaries</h2>
+
+            {% if summaries %}
+
+                {% for item in summaries %}
+
+                    <div class="old-summary">
+
+                        <h3>
+                            Summary #{{ item.SummaryID }}
+                        </h3>
+
+                        <br>
+
+                        <div class="date">
+
+                            Created by:
+                            {{ item.UserName }}
+
+                            <br>
+
+                            {{ item.CreatedAt }}
+
+                        </div>
+
+                        <h4>
+                            Summary
+                        </h4>
+
+                        <p class="summary-box">
+                            {{ item.SummaryText }}
+                        </p>
+
+                        <br>
+
+                        <h4>
+                            Action Items
+                        </h4>
+
+                        <p class="action-box">
+                            {{ item.ActionItems }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>
+                    No previous summaries available.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="back-btn">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        function generateSummary() {
+
+            const button =
+                document.querySelector(".generate-btn");
+
+            button.disabled = true;
+
+            button.innerText =
+                "Generating...";
+
+
+            fetch("/generate_summary", {
+
+                method: "POST"
+
+            })
+
+            .then(response => response.json())
+
+            .then(data => {
+
+                const result =
+                    document.getElementById("result");
+
+                const summaryText =
+                    document.getElementById("summaryText");
+
+                const actionItems =
+                    document.getElementById("actionItems");
+
+
+                if (data.success) {
+
+                    result.style.display = "block";
+
+                    summaryText.innerText =
+                        data.summary;
+
+                    actionItems.innerText =
+                        data.action_items;
+
+                }
+
+                else {
+
+                    alert(data.message);
+
+                }
+
+            })
+
+            .catch(error => {
+
+                console.error(error);
+
+                alert(
+                    "Something went wrong while generating summary."
+                );
+
+            })
+
+            .finally(() => {
+
+                button.disabled = false;
+
+                button.innerText =
+                    "✨ Generate Meeting Summary";
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>
